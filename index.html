@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enoughness Evidence Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f5f0ff; font-family: 'Nunito Sans', sans-serif; }
+    textarea:focus, input:focus { outline: none; border-color: #c8a8e8 !important; box-shadow: 0 0 0 3px rgba(200,168,232,0.15); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(107,63,160,0.2); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const LIME = "#aaff3e";
+    const PURPLE_MID = "#9b6fcf";
+    const PURPLE_DARK = "#6b3fa0";
+    const PINK = "#e4a0c8";
+    const MINT = "#a8e8d0";
+    const LAVENDER_BG = "#d8c8f4";
+    const WHITE = "#ffffff";
+    const DIM_WHITE = "rgba(255,255,255,0.65)";
+    const DIM_WHITE2 = "rgba(255,255,255,0.4)";
+
+    const MESH_BG = `
+      radial-gradient(ellipse at 0% 0%, rgba(168,232,208,0.55) 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 0%, rgba(216,200,244,0.7) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 0% 100%, rgba(200,168,232,0.5) 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(240,200,224,0.6) 0%, transparent 55%),
+      linear-gradient(135deg, #c0a8e8 0%, #d8c0f0 25%, #e8d0f8 50%, #d0b8e8 75%, #c8b0e0 100%)
+    `;
+
+    const CATEGORIES = [
+      { id: "wins",       label: "Wins",               icon: "★", color: LIME,        bg: "rgba(170,255,62,0.15)" },
+      { id: "kind_words", label: "Kind Words",          icon: "♡", color: PINK,        bg: "rgba(228,160,200,0.15)" },
+      { id: "courage",    label: "Moments of Courage",  icon: "◆", color: MINT,        bg: "rgba(168,232,208,0.15)" },
+      { id: "body",       label: "Body Love",           icon: "✦", color: LAVENDER_BG, bg: "rgba(216,200,244,0.2)" },
+    ];
+
+    const REMINDER_CARDS = [
+      { text: "You don't need to earn your worth. You were born worthy.", color: LIME },
+      { text: "Your body is doing its best every single day. That is enough.", color: PINK },
+      { text: "You are allowed to take up space — physically, emotionally, loudly.", color: MINT },
+      { text: "The proof of your value isn't in their praise. It lives inside you.", color: LAVENDER_BG },
+      { text: "You showed up. On the hard days, that is everything.", color: LIME },
+      { text: "Being a work in progress doesn't make you broken. It makes you alive.", color: PINK },
+      { text: "That girl who keeps trying? She's THAT bitch and she always has been.", color: MINT },
+      { text: "You are more than your reflection. You are the whole damn room.", color: LAVENDER_BG },
+      { text: "Healing isn't linear. Every step back and forward is still proof you're moving.", color: LIME },
+      { text: "Someone out there needed exactly the way you showed up today.", color: PINK },
+    ];
+
+    function Sparkle({ size = 16, color = WHITE, style = {} }) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+          <path d="M12 2 L13.5 9 L20 12 L13.5 15 L12 22 L10.5 15 L4 12 L10.5 9 Z" fill={color} opacity="0.9" />
+        </svg>
+      );
+    }
+
+    function MeshBackground({ children, style = {} }) {
+      const sparkles = [
+        { top:"6%",  left:"8%",  s:14, op:0.7  },
+        { top:"4%",  left:"55%", s:10, op:0.5  },
+        { top:"4%",  left:"88%", s:16, op:0.8  },
+        { top:"18%", left:"92%", s:10, op:0.5  },
+        { top:"35%", left:"4%",  s:12, op:0.6  },
+        { top:"55%", left:"95%", s:14, op:0.7  },
+        { top:"70%", left:"7%",  s:10, op:0.45 },
+        { top:"80%", left:"60%", s:12, op:0.5  },
+        { top:"88%", left:"15%", s:16, op:0.75 },
+        { top:"92%", left:"85%", s:10, op:0.55 },
+        { top:"12%", left:"30%", s:8,  op:0.4  },
+        { top:"60%", left:"45%", s:8,  op:0.3  },
+      ];
+      return (
+        <div style={{ background: MESH_BG, position: "relative", ...style }}>
+          {sparkles.map((s, i) => (
+            <Sparkle key={i} size={s.s} color={WHITE}
+              style={{ position:"absolute", top:s.top, left:s.left, opacity:s.op, pointerEvents:"none", zIndex:0 }} />
+          ))}
+          <div style={{ position:"relative", zIndex:1 }}>{children}</div>
+        </div>
+      );
+    }
+
+    function Hero() {
+      return (
+        <MeshBackground style={{ padding:"44px 24px 36px", textAlign:"center" }}>
+          <div style={{ display:"inline-block", border:"1.5px solid rgba(255,255,255,0.7)", borderRadius:40, padding:"5px 20px", marginBottom:18, background:"rgba(255,255,255,0.2)" }}>
+            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:11, letterSpacing:3, color:WHITE, textTransform:"uppercase" }}>MY SELF-WORTH</span>
+          </div>
+          <div style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:"clamp(44px,10vw,72px)", color:LIME, lineHeight:0.95, textTransform:"uppercase", letterSpacing:"-1px", WebkitTextStroke:"1px rgba(0,0,0,0.1)", textShadow:"0 2px 0 rgba(0,0,0,0.08)", marginBottom:16 }}>
+            ENOUGHNESS<br/>EVIDENCE<br/>BANK
+          </div>
+          <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:14, fontWeight:700, color:WHITE, letterSpacing:2, textTransform:"uppercase", margin:"0 0 8px" }}>
+            PROOF THAT YOU ARE THAT BITCH — ALWAYS.
+          </p>
+          <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:13, color:DIM_WHITE, maxWidth:380, margin:"0 auto", lineHeight:1.6 }}>
+            A living collection of your wins, kind words, and moments of courage — for the days when no one is clapping.
+          </p>
+        </MeshBackground>
+      );
+    }
+
+    function ReminderCard({ card, onClose }) {
+      return (
+        <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(80,40,120,0.55)", zIndex:100, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+          <div onClick={e => e.stopPropagation()} style={{ width:"100%", maxWidth:340, background:MESH_BG, borderRadius:24, padding:"40px 28px", textAlign:"center", position:"relative", boxShadow:"0 20px 60px rgba(80,40,120,0.35)" }}>
+            <Sparkle size={20} color={WHITE} style={{ position:"absolute", top:16, left:16, opacity:0.8 }} />
+            <Sparkle size={14} color={WHITE} style={{ position:"absolute", top:20, right:20, opacity:0.6 }} />
+            <Sparkle size={16} color={WHITE} style={{ position:"absolute", bottom:20, left:24, opacity:0.7 }} />
+            <div style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:11, color:card.color, letterSpacing:3, textTransform:"uppercase", marginBottom:20 }}>✦ REMEMBER THIS ✦</div>
+            <p style={{ fontFamily:"Georgia,serif", fontSize:20, fontStyle:"italic", color:WHITE, lineHeight:1.4, margin:"0 0 28px", textShadow:"0 1px 4px rgba(80,40,120,0.3)" }}>"{card.text}"</p>
+            <button onClick={onClose} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:13, fontWeight:700, padding:"10px 28px", borderRadius:40, border:"none", background:card.color, color:"#2a1a50", cursor:"pointer", letterSpacing:1, textTransform:"uppercase" }}>
+              I needed that ★
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function AddEntryPanel({ onAdd, onClose }) {
+      const [cat, setCat] = useState("wins");
+      const [text, setText] = useState("");
+      const [author, setAuthor] = useState("");
+
+      const submit = () => {
+        if (!text.trim()) return;
+        onAdd({
+          id: Date.now(),
+          cat,
+          text: text.trim(),
+          author: author.trim(),
+          date: new Date().toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })
+        });
+        onClose();
+      };
+
+      return (
+        <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(80,40,120,0.55)", zIndex:100, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+          <div onClick={e => e.stopPropagation()} style={{ width:"100%", maxWidth:500, background:WHITE, borderRadius:"24px 24px 0 0", padding:"28px 24px 40px" }}>
+            <div style={{ width:40, height:4, background:"#ddd", borderRadius:4, margin:"0 auto 20px" }} />
+            <p style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:18, color:PURPLE_DARK, textTransform:"uppercase", letterSpacing:1, margin:"0 0 16px" }}>Add Your Evidence</p>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:16 }}>
+              {CATEGORIES.map(c => (
+                <button key={c.id} onClick={() => setCat(c.id)} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, fontWeight:600, padding:"6px 14px", borderRadius:20, border:`1.5px solid ${cat===c.id ? c.color : "#e0d8f0"}`, background:cat===c.id ? c.bg : "transparent", color:cat===c.id ? PURPLE_DARK : "#888", cursor:"pointer" }}>
+                  {c.icon} {c.label}
+                </button>
+              ))}
+            </div>
+            <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Write it down. It happened. It counts." rows={3}
+              style={{ width:"100%", fontFamily:"'Nunito Sans',sans-serif", fontSize:14, padding:"12px 14px", borderRadius:12, border:"1.5px solid #e0d8f0", resize:"none", color:PURPLE_DARK, lineHeight:1.5 }} />
+            <input value={author} onChange={e => setAuthor(e.target.value)} placeholder='From: (optional — "my client Sara", "a stranger at the store"...)'
+              style={{ width:"100%", fontFamily:"'Nunito Sans',sans-serif", fontSize:13, padding:"10px 14px", borderRadius:12, border:"1.5px solid #e0d8f0", color:PURPLE_DARK, marginTop:10 }} />
+            <button onClick={submit} style={{ marginTop:16, width:"100%", fontFamily:"'Impact','Arial Black',sans-serif", fontSize:15, letterSpacing:2, padding:14, borderRadius:40, border:"none", background:`linear-gradient(135deg, ${PURPLE_MID}, #d060a0)`, color:WHITE, cursor:"pointer", textTransform:"uppercase" }}>
+              BANK IT ★
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function EntryCard({ entry }) {
+      const cat = CATEGORIES.find(c => c.id === entry.cat) || CATEGORIES[0];
+      return (
+        <div style={{ background:WHITE, borderRadius:16, padding:"16px 18px", border:`1.5px solid ${cat.color}40`, position:"relative", overflow:"hidden", marginBottom:12, animation:"fadeUp 0.3s ease" }}>
+          <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:cat.color, borderRadius:"16px 16px 0 0", opacity:0.7 }} />
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:10, fontWeight:700, color:PURPLE_MID, letterSpacing:1, textTransform:"uppercase", background:cat.bg, padding:"3px 10px", borderRadius:20 }}>{cat.icon} {cat.label}</span>
+            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:10, color:"#aaa" }}>{entry.date}</span>
+          </div>
+          <p style={{ fontFamily:"Georgia,serif", fontSize:15, fontStyle:"italic", color:PURPLE_DARK, lineHeight:1.55, margin:"0 0 6px" }}>"{entry.text}"</p>
+          {entry.author && <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, color:"#aaa", margin:0 }}>— {entry.author}</p>}
+        </div>
+      );
+    }
+
+    function PullTab({ entries }) {
+      const [card, setCard] = useState(null);
+      const [source, setSource] = useState("reminders");
+      const pool = source === "mine" && entries.length
+        ? entries.map(e => ({ text: e.text, color: (CATEGORIES.find(c => c.id === e.cat) || CATEGORIES[0]).color }))
+        : [...REMINDER_CARDS, ...entries.map(e => ({ text: e.text, color: (CATEGORIES.find(c => c.id === e.cat) || CATEGORIES[0]).color }))];
+
+      return (
+        <>
+          {card && <ReminderCard card={card} onClose={() => setCard(null)} />}
+          <MeshBackground style={{ padding:"40px 20px", textAlign:"center" }}>
+            <div style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:13, color:LIME, letterSpacing:3, textTransform:"uppercase", marginBottom:6 }}>NEED A REMINDER?</div>
+            <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:13, color:DIM_WHITE, margin:"0 0 16px" }}>Pull a card when no one is clapping.</p>
+            <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:20 }}>
+              <button onClick={() => setSource("reminders")} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, fontWeight:600, padding:"6px 16px", borderRadius:20, border:`1.5px solid ${source==="reminders" ? LIME : "rgba(255,255,255,0.3)"}`, background:source==="reminders" ? "rgba(170,255,62,0.2)" : "rgba(255,255,255,0.1)", color:WHITE, cursor:"pointer" }}>All Cards</button>
+              <button onClick={() => setSource("mine")} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, fontWeight:600, padding:"6px 16px", borderRadius:20, border:`1.5px solid ${source==="mine" ? PINK : "rgba(255,255,255,0.3)"}`, background:source==="mine" ? "rgba(228,160,200,0.2)" : "rgba(255,255,255,0.1)", color:WHITE, cursor:"pointer" }}>My Evidence</button>
+            </div>
+            <button onClick={() => setCard(pool[Math.floor(Math.random() * pool.length)])} style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:16, letterSpacing:3, padding:"14px 44px", borderRadius:40, border:"none", background:LIME, color:"#2a1a00", cursor:"pointer", textTransform:"uppercase", boxShadow:"0 4px 20px rgba(170,255,62,0.35)" }}>
+              PULL A CARD ✦
+            </button>
+            {source === "mine" && entries.length === 0 && (
+              <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, color:DIM_WHITE2, marginTop:12 }}>Add some evidence first, then pull from your own proof. ★</p>
+            )}
+          </MeshBackground>
+        </>
+      );
+    }
+
+    function App() {
+      const [entries, setEntries] = useState([
+        { id:1, cat:"wins",       text:"I sent that scary email and she loved it.",                                  author:"",                   date:"Apr 28, 2025" },
+        { id:2, cat:"kind_words", text:"You make everyone around you feel like they matter.",                        author:"My best friend Jess", date:"Apr 22, 2025" },
+        { id:3, cat:"courage",    text:"I wore the dress I kept saving for 'when I lose weight.' I wore it now.",   author:"",                   date:"Apr 15, 2025" },
+      ]);
+      const [showAdd, setShowAdd] = useState(false);
+      const [filter, setFilter]   = useState("all");
+      const [tab, setTab]         = useState("bank");
+
+      const filtered = filter === "all" ? entries : entries.filter(e => e.cat === filter);
+      const counts = Object.fromEntries(CATEGORIES.map(c => [c.id, entries.filter(e => e.cat === c.id).length]));
+
+      return (
+        <div style={{ minHeight:"100vh", background:"#f5f0ff" }}>
+          <Hero />
+
+          {/* Stats bar */}
+          <div style={{ background:"rgba(255,255,255,0.7)", borderBottom:"1px solid rgba(200,168,232,0.2)", padding:"12px 20px" }}>
+            <div style={{ maxWidth:520, margin:"0 auto", display:"flex", gap:8, justifyContent:"center", flexWrap:"wrap" }}>
+              {CATEGORIES.map(c => (
+                <div key={c.id} style={{ display:"flex", alignItems:"center", gap:5, background:c.bg, borderRadius:20, padding:"5px 12px", border:`1px solid ${c.color}50` }}>
+                  <span style={{ fontSize:13, color:PURPLE_DARK }}>{c.icon}</span>
+                  <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:11, color:PURPLE_DARK, fontWeight:600 }}>{counts[c.id] || 0}</span>
+                  <span style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:11, color:PURPLE_MID }}>{c.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Tab nav */}
+          <div style={{ maxWidth:520, margin:"0 auto", padding:"16px 20px 0" }}>
+            <div style={{ display:"flex", background:"rgba(255,255,255,0.7)", borderRadius:40, padding:4, border:"1px solid rgba(200,168,232,0.2)" }}>
+              <button onClick={() => setTab("bank")} style={{ flex:1, fontFamily:"'Nunito Sans',sans-serif", fontSize:13, fontWeight:700, padding:9, borderRadius:36, border:"none", background:tab==="bank" ? `linear-gradient(135deg,${PURPLE_MID},#d060a0)` : "transparent", color:tab==="bank" ? WHITE : PURPLE_MID, cursor:"pointer" }}>★ My Bank</button>
+              <button onClick={() => setTab("pull")} style={{ flex:1, fontFamily:"'Nunito Sans',sans-serif", fontSize:13, fontWeight:700, padding:9, borderRadius:36, border:"none", background:tab==="pull" ? `linear-gradient(135deg,${PURPLE_MID},#d060a0)` : "transparent", color:tab==="pull" ? WHITE : PURPLE_MID, cursor:"pointer" }}>✦ Pull a Card</button>
+            </div>
+          </div>
+
+          {tab === "bank" && (
+            <div style={{ maxWidth:520, margin:"0 auto", padding:"16px 20px 100px" }}>
+              {/* Filter chips */}
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:16 }}>
+                <button onClick={() => setFilter("all")} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, fontWeight:600, padding:"5px 14px", borderRadius:20, border:`1.5px solid ${filter==="all" ? PURPLE_MID : "rgba(107,63,160,0.15)"}`, background:filter==="all" ? "rgba(155,111,207,0.1)" : "transparent", color:filter==="all" ? PURPLE_DARK : "#999", cursor:"pointer" }}>
+                  All ({entries.length})
+                </button>
+                {CATEGORIES.map(c => (
+                  <button key={c.id} onClick={() => setFilter(c.id)} style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, fontWeight:600, padding:"5px 14px", borderRadius:20, border:`1.5px solid ${filter===c.id ? c.color : "rgba(107,63,160,0.12)"}`, background:filter===c.id ? c.bg : "transparent", color:filter===c.id ? PURPLE_DARK : "#999", cursor:"pointer" }}>
+                    {c.icon} {c.label} ({counts[c.id] || 0})
+                  </button>
+                ))}
+              </div>
+              {filtered.length === 0 && (
+                <div style={{ textAlign:"center", padding:"40px 20px" }}>
+                  <div style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:32, color:"#c8a8e8", opacity:0.4, marginBottom:10 }}>✦</div>
+                  <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:14, color:"#bbb", lineHeight:1.6 }}>No entries here yet. Every win counts — add your first one. ★</p>
+                </div>
+              )}
+              {filtered.map(e => <EntryCard key={e.id} entry={e} />)}
+            </div>
+          )}
+
+          {tab === "pull" && <PullTab entries={entries} />}
+
+          {/* FAB */}
+          {tab === "bank" && (
+            <button onClick={() => setShowAdd(true)} style={{ position:"fixed", bottom:28, right:20, fontFamily:"'Impact','Arial Black',sans-serif", fontSize:14, letterSpacing:2, padding:"14px 28px", borderRadius:40, border:"none", background:`linear-gradient(135deg,${PURPLE_MID},#d060a0)`, color:WHITE, cursor:"pointer", boxShadow:"0 6px 24px rgba(107,63,160,0.35)", zIndex:50, textTransform:"uppercase" }}>
+              + ADD EVIDENCE
+            </button>
+          )}
+
+          {showAdd && <AddEntryPanel onAdd={e => setEntries(p => [e, ...p])} onClose={() => setShowAdd(false)} />}
+
+          {/* Footer */}
+          <div style={{ background:"linear-gradient(135deg,#3a1f60,#6b2050)", padding:"36px 20px 28px", textAlign:"center" }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" style={{ margin:"0 auto 12px", display:"block", opacity:0.8 }}>
+              <path d="M12 2 L13.5 9 L20 12 L13.5 15 L12 22 L10.5 15 L4 12 L10.5 9 Z" fill={LIME} opacity="0.9" />
+            </svg>
+            <div style={{ fontFamily:"'Impact','Arial Black',sans-serif", fontSize:13, color:LIME, letterSpacing:3, textTransform:"uppercase", marginBottom:4 }}>MAGNETIC WOMAN CIRCLE</div>
+            <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:12, color:"rgba(255,255,255,0.4)", margin:"0 0 4px" }}>You were never not enough. You just forgot for a minute. ★</p>
+            <p style={{ fontFamily:"'Nunito Sans',sans-serif", fontSize:11, color:"rgba(255,255,255,0.25)" }}>Hit play. Let the magic flow.</p>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
